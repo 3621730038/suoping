@@ -1,0 +1,16 @@
+src/assets/providers/baidu-qianfan.png
+src/assets/providers/baidu-translate.jpg
+src/assets/providers/bilibili.png
+src/assets/providers/qwen.png
+src/assets/providers/volcano-engine.png
+src/assets/providers/xai.png
+src-tauri/icons/128x128.png
+src-tauri/icons/128x128@2x.png
+src-tauri/icons/32x32.png
+src-tauri/icons/64x64.png
+src-tauri/icons/app-icon-source.png
+src-tauri/icons/icon.icns
+src-tauri/icons/icon.ico
+src-tauri/icons/icon.png
+src-tauri/icons/tray-template.png
+src-tauri/installer-theme/theme.bundle.br
