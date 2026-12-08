@@ -1,0 +1,33 @@
+[package]
+name = "mimi-core"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Shared subtitle state and translation policy for Mimi desktop and Android"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.dev]
+debug = "line-tables-only"
+
+# Keep third-party JSON hot paths fast in debug tests (e.g. 2 MiB bridge escape checks).
+[profile.dev.package.serde_json]
+opt-level = 2
+
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false }
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+[[bench]]
+name = "subtitle_reducer"
+harness = false
+
+[[bench]]
+name = "core_hotpaths"
+harness = false
+
+[lints.clippy]
+await_holding_lock = "deny"
