@@ -1,0 +1,813 @@
+.overlay-control-island,
+.overlay-control-header,
+.overlay-control-panel,
+.overlay-control-panel * {
+  box-sizing: border-box;
+}
+
+.overlay-control-island,
+.overlay-control-header,
+.overlay-control-panel {
+  --control-bg: rgba(30, 30, 30, 0.97);
+  --control-surface: rgba(255, 255, 255, 0.055);
+  --control-surface-hover: rgba(255, 255, 255, 0.09);
+  --control-surface-pressed: rgba(255, 255, 255, 0.13);
+  --control-border: rgba(255, 255, 255, 0.24);
+  --control-border-strong: rgba(255, 255, 255, 0.38);
+  --control-text: rgba(255, 255, 255, 1);
+  --control-text-muted: rgba(255, 255, 255, 0.9);
+  --control-text-faint: rgba(255, 255, 255, 0.72);
+  --control-focus: #ffffff;
+  --provider-light-display: none;
+  --provider-dark-display: block;
+  --provider-backing-background: #fff;
+  width: 100%;
+  color: var(--control-text);
+  font-family: var(--mimi-ui-font);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+}
+
+.overlay-control-island {
+  display: flex;
+  width: max-content;
+  height: 30px;
+  min-width: 0;
+  /* Leave room for the subtitle toolbar at the native minimum width. */
+  max-width: 156px;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--control-text);
+  background: transparent;
+  font-size: 12px;
+  line-height: 1;
+  text-align: left;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  opacity: 1;
+  transition:
+    border-color 130ms ease,
+    background-color 130ms ease,
+    opacity 130ms ease;
+}
+
+.overlay-control-island[data-unlock] {
+  /* Match the native island minimum so the whole hover region remains a hit target. */
+  min-width: 80px;
+  padding-inline: 8px;
+}
+
+/* On light, opaque subtitle surfaces the transparent status island switches to dark ink. */
+[data-light-surface] > div > .overlay-control-island {
+  --control-text: rgba(0, 0, 0, 0.84);
+  --control-text-muted: rgba(0, 0, 0, 0.72);
+  --control-text-faint: rgba(0, 0, 0, 0.58);
+  --control-surface-hover: rgba(0, 0, 0, 0.08);
+  --control-surface-pressed: rgba(0, 0, 0, 0.14);
+  --control-border: rgba(0, 0, 0, 0.16);
+  --control-focus: #141414;
+  text-shadow: none;
+}
+
+/* On translucent/transparent dark surfaces strengthen island contrast over bright windows behind the overlay. */
+[data-low-opacity] > div > .overlay-control-island {
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+[data-low-opacity] > div > .overlay-control-island svg {
+  filter: drop-shadow(0 0 1px #222) drop-shadow(0 1px 1px #222);
+}
+
+/* Native Wayland controls share the subtitle surface, so compositor movement
+   is atomic and requires neither global coordinates nor a second toplevel. */
+.overlay-control-embedded {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 50;
+  width: max-content;
+  max-width: calc(100% - 36px);
+  max-height: calc(100% - 24px);
+}
+
+.overlay-control-embedded[data-mode="hidden"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Only the button takes hits. Its transparent sizing wrapper overlaps the
+   caption window's recovery text when the ordinary controls fade away. */
+.overlay-control-embedded[data-mode="island"] { pointer-events: none; }
+.overlay-control-embedded[data-mode="island"] .overlay-control-island { pointer-events: auto; }
+
+.overlay-control-embedded[data-mode="panel"] {
+  width: 280px;
+}
+
+.overlay-control-embedded > .overlay-control-panel {
+  max-height: min(520px, calc(100vh - 24px));
+}
+
+.overlay-control-embedded .overlay-control-island {
+  max-width: min(156px, 100%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .overlay-control-detached[data-quiet-island] {
+    --island-opacity: 0;
+    --island-pointer-events: none;
+  }
+
+  /* The caption and the language button live in separate native windows.
+     Either window can reveal the button before the pointer reaches it. */
+  .overlay-control-detached[data-overlay-peer-hover],
+  .overlay-control-detached[data-overlay-hover],
+  .overlay-control-detached[data-overlay-keyboard-focus] .overlay-control-island:focus-visible,
+  .overlay-control-detached:hover:not([data-overlay-pointer-tracked]) {
+    --island-opacity: 1;
+    --island-pointer-events: auto;
+  }
+
+  .overlay-control-detached[data-quiet-island] .overlay-control-island {
+    opacity: var(--island-opacity);
+  }
+
+  .overlay-control-detached[data-quiet-island] .overlay-control-island,
+  .overlay-control-detached[data-quiet-island] .overlay-control-island * {
+    pointer-events: var(--island-pointer-events);
+  }
+}
+
+.overlay-control-island-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.overlay-control-island:hover,
+.overlay-control-island:focus-visible {
+  background: var(--control-surface-hover);
+  opacity: 1;
+}
+
+.overlay-control-island > .relative {
+  flex: 0 0 auto;
+}
+
+.overlay-control-island__summary > [aria-hidden="true"] {
+  flex: 0 0 auto;
+}
+
+.overlay-control-island > .overlay-control-island__phase {
+  min-width: 0;
+  max-width: 50%;
+  flex: 0 1 auto;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overlay-control-island__activity {
+  position: relative;
+  width: 18px;
+  height: 24px;
+  flex: 0 0 18px;
+}
+
+.overlay-control-island[data-paused] {
+  min-width: 80px;
+}
+
+.overlay-control-island[data-paused] > .overlay-control-island__phase {
+  max-width: none;
+}
+
+.overlay-control-island__activity > [data-pulse-style] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.75);
+}
+
+.overlay-control-island > .audio-input-indicator > svg {
+  width: 10px;
+  height: 10px;
+}
+
+.overlay-control-island > svg {
+  flex: 0 0 auto;
+  color: var(--control-text-faint);
+  font-size: 8px;
+}
+
+.overlay-control-island__phase {
+  flex: 0 0 auto;
+  color: var(--control-text-muted);
+  font-weight: 600;
+}
+
+.overlay-control-island__summary {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 3px;
+  color: var(--control-text-muted);
+  white-space: nowrap;
+}
+
+.overlay-control-island__summary > * {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.overlay-control-island__summary > strong {
+  color: var(--control-text);
+  font-weight: 650;
+}
+
+.overlay-control-panel {
+  --control-bg: #242424;
+  --control-border: rgba(255, 255, 255, 0.17);
+  --control-rule: rgba(255, 255, 255, 0.12);
+  --control-selected: #dededb;
+  --control-selected-ink: #202020;
+  --control-border-strong: rgba(255, 255, 255, 0.32);
+  --settings-border-strong: var(--control-border);
+  --settings-control: var(--control-surface);
+  --settings-selection-soft: var(--control-surface-hover);
+  display: block;
+  max-height: 100vh;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--control-border);
+  border-radius: 13px;
+  background: var(--control-bg);
+  font-size: 13px;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--control-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.overlay-control-panel__content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 12px 5px;
+}
+
+.overlay-control-panel[data-drag-enabled],
+.overlay-control-panel[data-drag-enabled] .overlay-control-header {
+  cursor: grab;
+}
+
+.overlay-control-panel[data-drag-enabled]:active {
+  cursor: grabbing;
+}
+
+/* These links are disabled only while a panel action is pending. */
+.overlay-control-panel .overlay-service__button:disabled,
+.overlay-control-panel .speech-resources-link:disabled {
+  opacity: 1;
+}
+
+.overlay-control-island > .overlay-control-island__unlock {
+  color: var(--control-text);
+  font-size: 13px;
+}
+
+.overlay-control-island[aria-busy="true"] {
+  cursor: progress;
+}
+
+.overlay-control-section {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.overlay-control-section + .overlay-control-section {
+  border-top: 1px solid var(--control-rule);
+  padding-top: 8px;
+}
+
+.overlay-control-section__heading {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 3px;
+}
+
+.overlay-control-section__title {
+  margin: 0;
+  color: var(--control-text-faint);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.overlay-control-capture {
+  color: var(--control-text);
+  line-height: 1.4;
+}
+
+.overlay-control-capture__sources {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.overlay-control-capture__source {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+.overlay-control-capture__toggle {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  width: 100%;
+  min-height: 30px;
+  gap: 7px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 6px;
+  align-items: center;
+  color: var(--control-text-muted);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.overlay-control-capture__toggle > svg {
+  justify-self: center;
+  color: var(--control-text-faint);
+  font-size: 15px;
+}
+
+.overlay-control-capture__toggle > span:first-of-type {
+  font-weight: 500;
+  hyphens: none;
+  overflow-wrap: normal;
+}
+
+.overlay-control-capture__track {
+  display: flex;
+  width: 26px;
+  height: 16px;
+  padding: 2px;
+  align-items: center;
+  border: 1px solid var(--control-border-strong);
+  border-radius: 9px;
+}
+
+.overlay-control-capture__track::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--control-text-faint);
+}
+
+.overlay-control-capture__toggle[aria-checked="true"] .overlay-control-capture__track {
+  justify-content: flex-end;
+  border-color: var(--control-selected);
+  background: var(--control-selected);
+}
+
+.overlay-control-capture__toggle[aria-checked="true"] .overlay-control-capture__track::before {
+  background: var(--control-selected-ink);
+}
+
+.overlay-control-capture__toggle:hover:not(:disabled) {
+  color: var(--control-text);
+  background: var(--control-surface);
+}
+
+.overlay-control-capture__toggle:disabled {
+  cursor: default;
+}
+
+.overlay-control-capture__toggle:disabled:not([data-busy-disabled="true"]) {
+  opacity: 0.5;
+}
+
+.overlay-control-capture__toggle:disabled[data-required="true"] {
+  opacity: 1;
+}
+
+.overlay-control-capture__application .mimi-select__trigger {
+  height: auto;
+  min-height: 32px;
+  padding-block: 4px;
+  border-color: transparent;
+  font-size: inherit;
+}
+
+.overlay-control-capture__application .mimi-select__trigger .mimi-select__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.overlay-control-section .settings-help-control__button {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  color: var(--control-text-faint);
+}
+
+.overlay-control-section .settings-help-control__button:hover,
+.overlay-control-section .settings-help-control__button:focus-visible {
+  color: var(--control-text);
+}
+
+.overlay-control-header {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 3px;
+}
+
+.overlay-control-header__summary {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+}
+
+.overlay-control-header__title {
+  flex: 1 1 120px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.overlay-control-header__status {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  color: var(--control-text-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.overlay-control-header__collapse {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--control-text-muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.overlay-control-header__collapse:hover {
+  background: var(--control-surface-hover);
+  color: var(--control-text);
+}
+
+.overlay-control-settings-link {
+  border: 0;
+  color: var(--control-text);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.overlay-control-settings-link:hover:not(:disabled) {
+  background: var(--control-surface-hover);
+}
+
+.overlay-control-settings-link:active:not(:disabled) {
+  background: var(--control-surface-pressed);
+}
+
+.overlay-control-settings-link:disabled {
+  cursor: default;
+}
+
+.overlay-control-footer {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.overlay-control-settings-link {
+  display: grid;
+  min-width: 0;
+  min-height: 30px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  border-radius: 7px;
+  color: var(--control-text-muted);
+  text-align: right;
+  line-height: 1.3;
+  hyphens: none;
+  overflow-wrap: normal;
+}
+
+.overlay-control-settings-link > svg {
+  font-size: 12px;
+}
+
+.overlay-control-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 8px;
+  border: 1px solid var(--control-border-strong);
+  border-radius: 7px;
+  color: var(--control-text);
+  background: var(--control-surface);
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+
+.overlay-control-alert > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.overlay-control-island:focus-visible,
+.overlay-control-panel button:focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay-control-island,
+  .overlay-control-header,
+  /* PulseRing already resolves the user's explicit motion preference. */
+  .overlay-control-panel :not(.sound-light, .sound-light *),
+  .overlay-control-panel :not(.sound-light, .sound-light *)::before,
+  .overlay-control-panel :not(.sound-light, .sound-light *)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .overlay-control-island,
+  .overlay-control-header,
+  .overlay-control-panel {
+    --control-bg: Canvas;
+    --control-surface: Canvas;
+    --control-surface-hover: Highlight;
+    --control-surface-pressed: Highlight;
+    --control-border: CanvasText;
+    --control-border-strong: CanvasText;
+    --control-rule: CanvasText;
+    --control-selected: Highlight;
+    --control-selected-ink: HighlightText;
+    --control-text: CanvasText;
+    --control-text-muted: CanvasText;
+    --control-text-faint: GrayText;
+    --control-focus: Highlight;
+    border-color: CanvasText;
+    color: CanvasText;
+    background: Canvas;
+    text-shadow: none;
+    forced-color-adjust: none;
+  }
+
+  .overlay-control-island:hover,
+  .overlay-control-island:focus-visible {
+    --control-text: HighlightText;
+    --control-text-muted: HighlightText;
+    --control-text-faint: HighlightText;
+    color: HighlightText;
+    background: Highlight;
+  }
+
+  .overlay-control-island .sound-light {
+    color: var(--control-text) !important;
+  }
+
+  .overlay-control-embedded[data-low-opacity] > div > .overlay-control-island svg {
+    filter: none;
+  }
+
+  .overlay-control-settings-link:hover:not(:disabled),
+  .overlay-control-header__collapse:hover,
+  .overlay-control-capture__toggle:hover:not(:disabled) {
+    color: HighlightText;
+    background: Highlight;
+  }
+}
+
+.overlay-control-language-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.overlay-control-picker {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Complete labels and values determine whether two fields fit. Each field
+   keeps its label above the value, including when it takes the full row. */
+.overlay-control-language-pair > .overlay-control-picker {
+  flex: 1 0 max-content;
+  min-inline-size: 35%;
+  max-inline-size: 100%;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.overlay-control-language-pair .mimi-select {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.overlay-control-language-pair .mimi-select__trigger {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.overlay-control-language-pair .mimi-select__content {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.overlay-control-picker__label {
+  display: flex;
+  min-width: 0;
+  min-height: 20px;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--control-text-muted);
+}
+.overlay-control-picker__label > span:first-child {
+  min-width: 0;
+  hyphens: none;
+  overflow-wrap: normal;
+}
+
+.overlay-control-language-pair .overlay-control-picker__label {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.overlay-control-language-pair .overlay-control-picker__label > span:first-child {
+  overflow-wrap: break-word;
+}
+.overlay-control-picker .mimi-select__trigger {
+  height: auto;
+  min-height: 34px;
+  padding: 4px 8px;
+  gap: 6px;
+  border-color: transparent;
+  font-size: inherit;
+}
+
+/* The trigger is translucent; the portaled menu must cover the controls underneath. */
+.overlay-control-panel .mimi-select__trigger {
+  --select-menu-bg: #292929;
+}
+
+.overlay-control-panel .mimi-select__trigger:hover:not(:disabled, [aria-busy="true"]),
+.overlay-control-panel .mimi-select__trigger[aria-expanded="true"] {
+  background: var(--control-surface-hover);
+  border-color: var(--control-border-strong);
+}
+
+.overlay-control-picker .mimi-select__trigger .mimi-select__label {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+.overlay-control-language-pair .mimi-select__trigger .mimi-select__label {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.overlay-control-picker--profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 4px;
+}
+
+.overlay-control-picker--profile .mimi-select__trigger {
+  font-weight: 550;
+}
+
+.overlay-control-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--control-surface);
+}
+
+.overlay-control-display button {
+  flex: 1 1 0;
+  min-inline-size: min-content;
+  max-inline-size: 100%;
+  min-height: 28px;
+  padding: 4px 3px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--control-text-faint);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.25;
+  hyphens: none;
+  overflow-wrap: normal;
+  cursor: pointer;
+}
+
+.overlay-control-display button[aria-pressed="false"]:hover:not(:disabled) {
+  color: var(--control-text);
+  background: var(--control-surface-hover);
+}
+
+.overlay-control-display button[aria-pressed="true"] {
+  color: var(--control-text);
+  background: var(--control-surface-pressed);
+  box-shadow: inset 0 0 0 1px var(--control-border-strong);
+}
+
+.overlay-control-display button:disabled {
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .overlay-control-panel .mimi-select__trigger,
+  .overlay-control-capture__toggle,
+  .overlay-control-display {
+    border-color: CanvasText;
+  }
+
+  .overlay-control-display button[aria-pressed="false"]:hover:not(:disabled),
+  .overlay-control-display button[aria-pressed="true"] {
+    color: HighlightText;
+    background: Highlight;
+  }
+
+  .overlay-control-display button:is([aria-pressed="true"], :hover):focus-visible {
+    outline-color: HighlightText;
+  }
+}
+
+.overlay-control-panel .settings-toast {
+  --settings-border-strong: var(--control-border-strong);
+  --settings-panel-raised: var(--control-bg);
+  --settings-text: var(--control-text);
+  --settings-text-muted: var(--control-text-muted);
+  --settings-selection-soft: var(--control-surface-hover);
+}
