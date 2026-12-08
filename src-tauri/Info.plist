@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>Chaji Yiyi</string>
+  <key>CFBundleDisplayName</key>
+  <string>Chaji Yiyi</string>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>Chaji Yiyi uses Screen &amp; System Audio Recording access for selected-application audio and system audio on older macOS versions. It never records the screen.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Chaji Yiyi captures system audio to create live subtitles. Audio is saved locally only when you enable audio recording.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Chaji Yiyi uses your microphone for live subtitles only when you select Microphone as the audio input and start subtitles.</string>
+</dict>
+</plist>
