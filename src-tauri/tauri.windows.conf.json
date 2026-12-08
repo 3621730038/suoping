@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeBuildCommand": "node src-tauri/installer-theme/build.mjs && npm run build"
+  },
+  "bundle": {
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "installer-theme/generated/sidebar.bmp",
+        "installerHooks": "installer-theme/generated/theme.nsh",
+        "languages": [
+          "English",
+          "SimpChinese",
+          "Japanese"
+        ],
+        "displayLanguageSelector": false,
+        "customLanguageFiles": {
+          "English": "installer-theme/generated/English.nsh",
+          "SimpChinese": "installer-theme/generated/SimpChinese.nsh",
+          "Japanese": "installer-theme/generated/Japanese.nsh"
+        }
+      }
+    }
+  }
+}
