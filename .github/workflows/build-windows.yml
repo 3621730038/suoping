@@ -1,0 +1,58 @@
+name: Build Windows Installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-windows.yml"
+      - "src/**"
+      - "src-tauri/**"
+      - "shared/**"
+      - "scripts/**"
+      - "config/**"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decode base64 binary assets
+        run: python scripts/ci/decode-b64-assets.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Generate app icons
+        run: npm run icons:generate
+
+      - name: Build Tauri app and bundles
+        run: npm run tauri -- build
+
+      - name: Publish installer as release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.7.16-chaji.1
+          name: Chaji Yiyi v1.7.16
+          body: |
+            茶姬易译 (Chaji Yiyi) Windows installer.
+            Based on the open-source Mimi project by yuxino (MIT License).
+          files: src-tauri/target/release/bundle/nsis/*.exe
+          fail_on_unmatched_files: true
